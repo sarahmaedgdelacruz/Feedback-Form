@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback Form</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    #responseBox {
+      margin-bottom: 20px;
+      padding: 10px;
+      background-color: #ff16cd;
+    }
+    fieldset {
+      border: 2px solid #000;
+      padding: 10px;
+      width: 300px;
+    }
+    legend {
+      font-weight: bold;
+      font-size: x-large;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    button {
+      margin-top: 10px;
+      padding: 5px 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="responseBox"></div>
+
+  <fieldset>
+    <legend>Feedback Form</legend>
+    <form id="feedbackForm">
+      <label for="name">Your Name:</label>
+      <input type="text" id="name" name="name" required><br><br>
+
+      <label for="course">Course Title:</label>
+      <select name="course" id="course">
+        <option value="PHP Track">PHP Track</option>
+        <option value="JavaScript Track">JavaScript Track</option>
+        <option value="Python Track">Python Track</option>
+        <option value="CSS Track">CSS Track</option>
+        <option value="HTML Track">HTML Track</option>
+      </select><br><br>
+
+      <label for="score">Given Score (1-10):</label>
+      <input type="number" id="score" name="score" min="1" max="10" required><br><br>
+
+      <label for="reason">Reason:</label><br>
+      <textarea id="reason" name="reason" rows="4" cols="50" required></textarea><br><br>
+
+      <button type="submit">Submit</button>
+    </form>
+  </fieldset>
+
+  <script>
+    const socket = io();
+
+    document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value;
+      const course = document.getElementById('course').value;
+      const score = document.getElementById('score').value;
+      const reason = document.getElementById('reason').value;
+
+      socket.emit('posting_form', {
+        name,
+        course,
+        score,
+        reason
+      });
+
+      // nirereset form after submission
+      document.getElementById('feedbackForm').reset();
+    });
+
+    socket.on('updated_message', (message) => {
+      document.getElementById('responseBox').innerHTML = `<p>${message}</p>`;
+    });
+
+    socket.on('id_number', (id) => {
+      const box = document.getElementById('responseBox');
+      box.innerHTML += `<p>Random generated id number is ${id}.</p>`;
+    });
+  </script>
+</body>
+</html>
